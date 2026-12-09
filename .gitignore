@@ -226,5 +226,7 @@ __marimo__/
 outputs/
 .claude/
 
-# Local design notes and plans
+# Local only: design notes, plans and area files
 docs/
+data/
+sample_data/
