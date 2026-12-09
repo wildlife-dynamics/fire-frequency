@@ -1,0 +1,18 @@
+name: Fire Frequency
+
+author:
+  - name: ""
+    organization: ""
+    email: ""
+
+description: Number of years each area burned in a period, from MODIS monthly burned area (MCD64A1), with a GeoTIFF export.
+
+theory: >-
+  A pixel counts as burned in a calendar year if MODIS MCD64A1 maps a burn date there in any month of that year.
+  The map counts those years over the analysis period, in fixed classes so areas and runs are comparable.
+
+output_comment: >-
+  MODIS burned area (500 m) misses many small or low-intensity fires, so areas with small, patchy fires can look unburned. Treat 'never burned' as 'no burn MODIS could detect'.
+
+citation:
+  - Giglio, L., Justice, C., Boschetti, L., Roy, D. (2021). MODIS/Terra+Aqua Burned Area Monthly L3 Global 500m SIN Grid V061. NASA EOSDIS Land Processes DAAC.

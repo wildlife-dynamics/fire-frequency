@@ -1,0 +1,25 @@
+[workspace]
+name = "fire-frequency"
+channels = ["https://repo.prefix.dev/ecoscope-workflows/", "conda-forge"]
+platforms = ["osx-arm64", "osx-64", "linux-64", "win-64"]
+
+[dependencies]
+python = "3.12.*"
+ecoscope = ">=2.44"
+lonboard = "*"
+
+[tasks]
+fire = "python fire_frequency.py"
+test = "python test_classify.py"
+
+[feature.compile.dependencies]
+wt-compiler = "==0.8.1"
+graphviz = "*"
+python = "3.12.*"
+ruff = "<0.17"  # wt-compiler runs `python -m ruff`; conda ruff 0.17 dropped the module
+
+[environments]
+compile = { features = ["compile"], no-default-feature = true }
+
+[tasks.compile]
+cmd = "./dev/recompile.sh --install"

@@ -1,0 +1,24 @@
+workflow_details:
+  name: "Fire Frequency"
+  description: "Number of years each area burned, from MODIS burned area."
+gee_project_name:
+  data_source:
+    name: ecoscope_poc
+time_range:
+  since: "2000-11-01T00:00:00.000Z"
+  until: "2025-12-31T23:59:59.000Z"
+roi:
+  config:
+    file_path: "../sample_data/aois.gpkg"
+    name_column: "name"
+groupers:
+  groupers:
+    - index_name: "name"
+burned_area_image:
+  var: "MODIS/061/MCD64A1"
+fire_geotiff:
+  scale: 500
+fire_layer:
+  palette:
+    preset: "YlOrRd"
+  opacity: 0.9
