@@ -43,17 +43,6 @@ export ECOSCOPE_WORKFLOWS__CONNECTIONS__EARTHENGINE__ECOSCOPE_POC__PRIVATE_KEY_F
 
 Results go to `/tmp/fire-frequency/output`, or `$OUT`. `param.yaml` reads the areas from `sample_data/aois.gpkg`, which is kept out of git: put a GeoPackage there with a `name` column per area.
 
-## The original script
-
-`fire_frequency.py` is the first port of the "Fire Monitoring" notebook, kept as a reference. It is not part of the workflow, and it counts **months** with a burn rather than years.
-
-```bash
-pixi run fire       # writes outputs/MODIS_Num_Fires.tif, MODIS_Years_Since_Last_Fire.tif and their HTML maps
-pixi run test       # checks its class breaks
-```
-
-Options: `--aoi NAME` (an area in `data/AOIs.gpkg`, a local file kept out of git; default `Mara / Serengeti`), `--datum YYYY-MM-DD` (the date "years since last fire" counts from, default today), `--scale METRES` (default 500) and `--style satellite|light|dark|terrain|all`.
-
 ## Releasing
 
 To move to a newer ecoscope or task library, raise its version in `spec.yaml` `requirements`, recompile, and rerun to check the same files appear.

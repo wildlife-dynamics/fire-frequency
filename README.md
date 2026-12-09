@@ -121,4 +121,4 @@ Use the sister workflow, [Time Since Fire](https://github.com/wildlife-dynamics/
 
 Based on the "Fire Monitoring" notebook by Han Olff (University of Groningen) and Jake Wall. MODIS data: Giglio, L., Justice, C., Boschetti, L., Roy, D. (2021). *MODIS/Terra+Aqua Burned Area Monthly L3 Global 500m SIN Grid V061.* NASA EOSDIS Land Processes DAAC.
 
-For developers: how the workflow works inside, running it locally, the original script and releasing are in [DEVELOPMENT.md](DEVELOPMENT.md).
+For developers: how the workflow works inside, running it locally and releasing are in [DEVELOPMENT.md](DEVELOPMENT.md).
