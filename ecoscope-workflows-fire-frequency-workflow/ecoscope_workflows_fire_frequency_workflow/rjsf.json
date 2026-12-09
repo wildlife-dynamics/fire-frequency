@@ -97,13 +97,13 @@
         "config": {
           "anyOf": [
             {
+              "$ref": "#/$defs/EarthRangerSpatialFeatures"
+            },
+            {
               "$ref": "#/$defs/LocalFileSpatialFeatures"
             },
             {
               "$ref": "#/$defs/RemoteFileSpatialFeatures"
-            },
-            {
-              "$ref": "#/$defs/EarthRangerSpatialFeatures"
             }
           ],
           "title": "Spatial Feature Data Source"
@@ -155,7 +155,7 @@
     },
     "Map Style": {
       "type": "object",
-      "description": "Class breaks are fixed so maps stay comparable between areas and runs.",
+      "description": "",
       "ecoscope:task_group": true,
       "properties": {
         "fire_layer": {
@@ -491,16 +491,29 @@
       "title": "Category",
       "type": "object"
     },
+    "EarthRangerConnection": {
+      "properties": {
+        "name": {
+          "title": "Data Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "EarthRangerConnection",
+      "type": "object"
+    },
     "EarthRangerSpatialFeatures": {
       "properties": {
         "data_source": {
-          "description": "Select one of your configured EarthRanger data sources.",
-          "title": "Data Source",
-          "type": "string"
+          "$ref": "#/$defs/EarthRangerConnection",
+          "description": "Select one of your configured data sources.",
+          "title": ""
         },
         "spatial_features_group_name": {
-          "description": "Name of the spatial features group in EarthRanger",
-          "title": "Spatial Features Group Name",
+          "description": "The EarthRanger spatial feature group to use.",
+          "title": "Spatial Feature Group",
           "type": "string",
           "ecoscope:transform": [
             {
@@ -585,7 +598,6 @@
       "type": "object"
     },
     "FirePalette": {
-      "additionalProperties": false,
       "description": "A preset palette name, or \"custom\" with 2 to 7 colours that are blended to fill the classes.\n\nTasks take it without a default: in rjsf an object-level default stops the custom colour list\nfrom filling in, so workflows set the preset default on `preset` instead.",
       "properties": {
         "preset": {
@@ -657,6 +669,7 @@
                   ],
                   "items": {
                     "type": "string",
+                    "format": "color",
                     "pattern": "^#[0-9a-fA-F]{6}$",
                     "title": "Colour"
                   }
@@ -723,11 +736,16 @@
       "config": {
         "anyOf": [
           {
+            "ui:label": false
+          },
+          {
+            "ui:label": false,
             "name_column": {
               "ui:widget": "hidden"
             }
           },
           {
+            "ui:label": false,
             "name_column": {
               "ui:widget": "hidden"
             }

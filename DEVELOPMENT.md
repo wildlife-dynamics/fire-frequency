@@ -28,11 +28,11 @@ The design spec and the release plan are in `docs/superpowers/`.
 
 ## Local development
 
-Needs [pixi](https://pixi.sh). Until ecoscope#979 is released, point `ECOSCOPE_SRC` at an ecoscope checkout that has it; both scripts put it on `PYTHONPATH`.
+Needs [pixi](https://pixi.sh). The tasks come from the released `ecoscope-platform` (2.45.0 or later) and `ecoscope-workflows-ext-custom` (0.3.1 or later) set in `spec.yaml`. To try unreleased ecoscope changes, set `ECOSCOPE_SRC` to an ecoscope checkout; both scripts put it first on `PYTHONPATH`.
 
 ```bash
-ECOSCOPE_SRC=/path/to/ecoscope pixi run compile     # dev/recompile.sh --install
-ECOSCOPE_SRC=/path/to/ecoscope ./dev/run.sh         # run with param.yaml
+pixi run compile     # dev/recompile.sh --install
+./dev/run.sh         # run with param.yaml
 ```
 
 `param.yaml` names the Earth Engine connection `ecoscope_poc`; the key comes from the environment:
@@ -56,7 +56,7 @@ Options: `--aoi NAME` (an area in `data/AOIs.gpkg`, default `Mara / Serengeti`),
 
 ## Releasing
 
-When ecoscope#979 is released, set `ecoscope-platform` in `spec.yaml` to that release, delete the `ECOSCOPE_SRC` note in `requirements`, recompile without `ECOSCOPE_SRC`, and rerun to check the same files appear.
+To move to a newer ecoscope or task library, raise its version in `spec.yaml` `requirements`, recompile, and rerun to check the same files appear.
 
 ## Checked on real data
 

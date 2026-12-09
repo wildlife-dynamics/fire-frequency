@@ -476,16 +476,29 @@
       "title": "Category",
       "type": "object"
     },
+    "EarthRangerConnection": {
+      "properties": {
+        "name": {
+          "title": "Data Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "EarthRangerConnection",
+      "type": "object"
+    },
     "EarthRangerSpatialFeatures": {
       "properties": {
         "data_source": {
-          "description": "Select one of your configured EarthRanger data sources.",
-          "title": "Data Source",
-          "type": "string"
+          "$ref": "#/$defs/EarthRangerConnection",
+          "description": "Select one of your configured data sources.",
+          "title": ""
         },
         "spatial_features_group_name": {
-          "description": "Name of the spatial features group in EarthRanger",
-          "title": "Spatial Features Group Name",
+          "description": "The EarthRanger spatial feature group to use.",
+          "title": "Spatial Feature Group",
           "type": "string"
         }
       },
@@ -551,7 +564,6 @@
       "type": "object"
     },
     "FirePalette": {
-      "additionalProperties": false,
       "description": "A preset palette name, or \"custom\" with 2 to 7 colours that are blended to fill the classes.\n\nTasks take it without a default: in rjsf an object-level default stops the custom colour list\nfrom filling in, so workflows set the preset default on `preset` instead.",
       "properties": {
         "preset": {
