@@ -37,7 +37,7 @@ rjsf-overrides:
       preset:
         title: Palette
         type: string
-        default: YlOrRd
+        default: custom
         oneOf:
           - { const: YlOrRd, title: "Yellow → orange → red" }
           - { const: OrRd, title: "Orange → red" }
@@ -275,6 +275,20 @@ workflow:
     partial:
       widgets: ${{ workflow.fire_map_widget.return }}
 
+  # Each area's GeoTIFF, listed in the dashboard's Files tab under that area's view.
+  - name: ""
+    id: fire_geotiff_files
+    task: create_files_single_view
+    map:
+      argnames: [view, files]
+      argvalues: ${{ workflow.fire_geotiff.return }}
+
+  - name: ""
+    id: grouped_fire_geotiff_files
+    task: merge_file_views
+    partial:
+      files: ${{ workflow.fire_geotiff_files.return }}
+
   - name: ""
     id: fire_dashboard
     task: gather_dashboard
@@ -284,3 +298,4 @@ workflow:
       widgets:
         - ${{ workflow.grouped_fire_map.return }}
       groupers: ${{ workflow.groupers.return }}
+      files: ${{ workflow.grouped_fire_geotiff_files.return }}

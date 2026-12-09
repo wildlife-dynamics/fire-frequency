@@ -18,6 +18,9 @@ from ecoscope.platform.tasks.io import (
 from ecoscope.platform.tasks.io import persist_text as persist_text
 from ecoscope.platform.tasks.io import set_gee_connection as set_gee_connection
 from ecoscope.platform.tasks.results import (
+    create_files_single_view as create_files_single_view,
+)
+from ecoscope.platform.tasks.results import (
     create_map_widget_single_view as create_map_widget_single_view,
 )
 from ecoscope.platform.tasks.results import (
@@ -25,6 +28,7 @@ from ecoscope.platform.tasks.results import (
 )
 from ecoscope.platform.tasks.results import draw_map as draw_map
 from ecoscope.platform.tasks.results import gather_dashboard as gather_dashboard
+from ecoscope.platform.tasks.results import merge_file_views as merge_file_views
 from ecoscope.platform.tasks.results import merge_tile_layers as merge_tile_layers
 from ecoscope.platform.tasks.results import merge_widget_views as merge_widget_views
 from ecoscope.platform.tasks.results import set_base_maps as set_base_maps
@@ -409,6 +413,42 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    fire_geotiff_files = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("fire_geotiff_files")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(**(params.get("fire_geotiff_files") or {}))
+        .map(argnames=["view", "files"], argvalues=fire_geotiff)
+    )
+
+    grouped_fire_geotiff_files = (
+        task(merge_file_views)
+        .validate()
+        .set_task_instance_id("grouped_fire_geotiff_files")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            files=fire_geotiff_files, **(params.get("grouped_fire_geotiff_files") or {})
+        )
+        .call()
+    )
+
     fire_dashboard = (
         task(gather_dashboard)
         .validate()
@@ -427,6 +467,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             time_range=time_range,
             widgets=[grouped_fire_map],
             groupers=groupers,
+            files=grouped_fire_geotiff_files,
             **(params.get("fire_dashboard") or {}),
         )
         .call()

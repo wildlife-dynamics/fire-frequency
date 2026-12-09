@@ -476,29 +476,16 @@
       "title": "Category",
       "type": "object"
     },
-    "EarthRangerConnection": {
-      "properties": {
-        "name": {
-          "title": "Data Source",
-          "type": "string"
-        }
-      },
-      "required": [
-        "name"
-      ],
-      "title": "EarthRangerConnection",
-      "type": "object"
-    },
     "EarthRangerSpatialFeatures": {
       "properties": {
         "data_source": {
-          "$ref": "#/$defs/EarthRangerConnection",
-          "description": "Select one of your configured data sources.",
-          "title": ""
+          "description": "Select one of your configured EarthRanger data sources.",
+          "title": "Data Source",
+          "type": "string"
         },
         "spatial_features_group_name": {
-          "description": "The EarthRanger spatial feature group to use.",
-          "title": "Spatial Feature Group",
+          "description": "Name of the spatial features group in EarthRanger",
+          "title": "Spatial Features Group Name",
           "type": "string"
         }
       },
