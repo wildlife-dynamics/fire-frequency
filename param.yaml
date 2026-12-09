@@ -20,5 +20,6 @@ fire_geotiff:
   scale: 500
 fire_layer:
   palette:
-    preset: "YlOrRd"
+    preset: "custom"
+    colors: ["#1026F7", "#27F611", "#F6CB0E", "#F21E08"]
   opacity: 0.9
