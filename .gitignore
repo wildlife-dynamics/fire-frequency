@@ -221,3 +221,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# project
+outputs/
+.claude/
+
+# Local only: design notes, plans and area files
+docs/
+data/
+sample_data/
+test_classify.py
+fire_frequency.py

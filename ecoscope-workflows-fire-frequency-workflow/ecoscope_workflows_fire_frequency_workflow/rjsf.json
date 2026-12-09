@@ -1,0 +1,758 @@
+{
+  "properties": {
+    "workflow_details": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Workflow Name",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "title": "Workflow Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object",
+      "description": "Add information that will help to differentiate this workflow from another.",
+      "title": "Set Workflow Details"
+    },
+    "gee_project_name": {
+      "additionalProperties": false,
+      "properties": {
+        "data_source": {
+          "$ref": "#/$defs/GoogleEarthEngineConnection",
+          "description": "Select one of your configured data sources.",
+          "title": ""
+        }
+      },
+      "required": [
+        "data_source"
+      ],
+      "type": "object",
+      "title": "Connect to Earth Engine"
+    },
+    "time_range": {
+      "additionalProperties": false,
+      "properties": {
+        "since": {
+          "description": "Start of the analysis period. MODIS burned area starts in November 2000.",
+          "format": "date-time",
+          "title": "Since",
+          "type": "string",
+          "default": "2000-11-01T00:00:00.000Z"
+        },
+        "until": {
+          "description": "End of the analysis period. MODIS burned area lags real time by one to two months.",
+          "format": "date-time",
+          "title": "Until",
+          "type": "string"
+        },
+        "timezone": {
+          "$ref": "#/$defs/TimezoneInfo",
+          "default": null,
+          "title": "Timezone"
+        }
+      },
+      "required": [
+        "since",
+        "until"
+      ],
+      "type": "object",
+      "description": "Choose the period of time to analyze.",
+      "title": "Time Range"
+    },
+    "groupers": {
+      "additionalProperties": false,
+      "properties": {
+        "groupers": {
+          "default": [
+            {
+              "index_name": "name"
+            }
+          ],
+          "description": "            Specify how the data should be grouped to create the views for your dashboard.\n            This field is optional; if left blank, all the data will appear in a single view.\n            ",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ValueGrouper"
+              }
+            ],
+            "title": "Group by"
+          },
+          "title": " ",
+          "type": "array"
+        }
+      },
+      "type": "object",
+      "required": [],
+      "title": "Set Groupers"
+    },
+    "roi": {
+      "additionalProperties": false,
+      "properties": {
+        "config": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EarthRangerSpatialFeatures"
+            },
+            {
+              "$ref": "#/$defs/LocalFileSpatialFeatures"
+            },
+            {
+              "$ref": "#/$defs/RemoteFileSpatialFeatures"
+            }
+          ],
+          "title": "Spatial Feature Data Source"
+        }
+      },
+      "required": [
+        "config"
+      ],
+      "type": "object",
+      "title": "Load Region of Interest"
+    },
+    "Fire Analysis": {
+      "type": "object",
+      "description": "Number of years each pixel burned in the analysis period. A pixel counts as burned in a year if it burned in any month.",
+      "ecoscope:task_group": true,
+      "properties": {
+        "burned_area_image": {
+          "additionalProperties": false,
+          "properties": {
+            "var": {
+              "title": "Burned Area Dataset",
+              "type": "string",
+              "default": "MODIS/061/MCD64A1",
+              "description": "Earth Engine image collection with a monthly BurnDate band (day of year burned, 0 = unburned)."
+            }
+          },
+          "required": [
+            "var"
+          ],
+          "type": "object",
+          "title": ""
+        },
+        "fire_geotiff": {
+          "additionalProperties": false,
+          "properties": {
+            "scale": {
+              "default": 500,
+              "description": "Metres (MODIS is 500 m)",
+              "ecoscope:advanced": true,
+              "title": "GeoTIFF Pixel Size",
+              "type": "integer"
+            }
+          },
+          "required": [],
+          "type": "object",
+          "title": ""
+        }
+      }
+    },
+    "Map Style": {
+      "type": "object",
+      "description": "",
+      "ecoscope:task_group": true,
+      "properties": {
+        "fire_layer": {
+          "additionalProperties": false,
+          "properties": {
+            "palette": {
+              "$ref": "#/$defs/FirePalette",
+              "description": "Colours from areas that burned in 1 year (first colour) to areas that burned in the most years (last colour)."
+            },
+            "opacity": {
+              "default": 0.9,
+              "ecoscope:advanced": true,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Fire Layer Opacity",
+              "type": "number"
+            }
+          },
+          "required": [
+            "palette"
+          ],
+          "type": "object",
+          "title": ""
+        }
+      }
+    },
+    "base_map_defs": {
+      "additionalProperties": false,
+      "properties": {
+        "base_maps": {
+          "default": [
+            {
+              "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+              "opacity": 1,
+              "max_zoom": 20,
+              "min_zoom": 0
+            }
+          ],
+          "description": "Select tile layers to use as base layers in map outputs. The first layer in the list will be the bottommost layer displayed.",
+          "ecoscope:advanced": true,
+          "items": {
+            "anyOf": [
+              {
+                "description": "A tiled raster layer loaded on-demand from a URL template (e.g., base maps).",
+                "properties": {
+                  "url": {
+                    "default": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                    "title": "Preset Layer URL",
+                    "type": "string",
+                    "const": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                    "enum": [
+                      "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+                    ]
+                  },
+                  "opacity": {
+                    "default": 1,
+                    "description": "Set layer transparency from 1 (fully visible) to 0 (hidden).",
+                    "ecoscope:advanced": true,
+                    "maximum": 1,
+                    "minimum": 0,
+                    "title": "Layer Opacity",
+                    "type": "number"
+                  }
+                },
+                "title": "Open Street Map",
+                "type": "object"
+              },
+              {
+                "description": "A tiled raster layer loaded on-demand from a URL template (e.g., base maps).",
+                "properties": {
+                  "url": {
+                    "default": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+                    "title": "Preset Layer URL",
+                    "type": "string",
+                    "const": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+                    "enum": [
+                      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"
+                    ]
+                  },
+                  "opacity": {
+                    "default": 1,
+                    "description": "Set layer transparency from 1 (fully visible) to 0 (hidden).",
+                    "ecoscope:advanced": true,
+                    "maximum": 1,
+                    "minimum": 0,
+                    "title": "Layer Opacity",
+                    "type": "number"
+                  }
+                },
+                "title": "Roadmap",
+                "type": "object"
+              },
+              {
+                "description": "A tiled raster layer loaded on-demand from a URL template (e.g., base maps).",
+                "properties": {
+                  "url": {
+                    "default": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+                    "title": "Preset Layer URL",
+                    "type": "string",
+                    "const": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+                    "enum": [
+                      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+                    ]
+                  },
+                  "opacity": {
+                    "default": 1,
+                    "description": "Set layer transparency from 1 (fully visible) to 0 (hidden).",
+                    "ecoscope:advanced": true,
+                    "maximum": 1,
+                    "minimum": 0,
+                    "title": "Layer Opacity",
+                    "type": "number"
+                  }
+                },
+                "title": "Satellite",
+                "type": "object"
+              },
+              {
+                "description": "A tiled raster layer loaded on-demand from a URL template (e.g., base maps).",
+                "properties": {
+                  "url": {
+                    "default": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+                    "title": "Preset Layer URL",
+                    "type": "string",
+                    "const": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+                    "enum": [
+                      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}"
+                    ]
+                  },
+                  "opacity": {
+                    "default": 1,
+                    "description": "Set layer transparency from 1 (fully visible) to 0 (hidden).",
+                    "ecoscope:advanced": true,
+                    "maximum": 1,
+                    "minimum": 0,
+                    "title": "Layer Opacity",
+                    "type": "number"
+                  }
+                },
+                "title": "Terrain",
+                "type": "object"
+              },
+              {
+                "description": "A tiled raster layer loaded on-demand from a URL template (e.g., base maps).",
+                "properties": {
+                  "url": {
+                    "default": "https://server.arcgisonline.com/arcgis/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}",
+                    "title": "Preset Layer URL",
+                    "type": "string",
+                    "const": "https://server.arcgisonline.com/arcgis/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}",
+                    "enum": [
+                      "https://server.arcgisonline.com/arcgis/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}"
+                    ]
+                  },
+                  "opacity": {
+                    "default": 1,
+                    "description": "Set layer transparency from 1 (fully visible) to 0 (hidden).",
+                    "ecoscope:advanced": true,
+                    "maximum": 1,
+                    "minimum": 0,
+                    "title": "Layer Opacity",
+                    "type": "number"
+                  }
+                },
+                "title": "USGS Hillshade",
+                "type": "object"
+              },
+              {
+                "description": "A tiled raster layer loaded on-demand from a URL template (e.g., base maps).",
+                "properties": {
+                  "url": {
+                    "default": "https://example.tiles.com/{z}/{x}/{y}.png",
+                    "description": "The URL of a publicly accessible tiled raster service.",
+                    "pattern": "https?:\\/\\/(www\\.)?[-a-zA-Z0-9@:%._\\+~#=]{1,256}\\.[a-zA-Z0-9()]{1,6}([-a-zA-Z0-9()@:%_\\+.~#?&//=\\{\\}]*)",
+                    "title": "Custom Layer URL",
+                    "type": "string"
+                  },
+                  "opacity": {
+                    "default": 1,
+                    "description": "Set layer transparency from 1 (fully visible) to 0 (hidden).",
+                    "ecoscope:advanced": true,
+                    "maximum": 1,
+                    "minimum": 0,
+                    "title": "Custom Layer Opacity",
+                    "type": "number"
+                  },
+                  "max_zoom": {
+                    "default": 20,
+                    "description": "Set the maximum zoom level to fetch tiles for.",
+                    "title": "Custom Layer Max Zoom",
+                    "type": "integer"
+                  },
+                  "min_zoom": {
+                    "default": 0,
+                    "description": "Set the minimum zoom level to fetch tiles for.",
+                    "title": "Custom Layer Min Zoom",
+                    "type": "integer"
+                  }
+                },
+                "title": "Custom Layer (Advanced)",
+                "type": "object"
+              }
+            ],
+            "title": "Base Layer"
+          },
+          "title": " ",
+          "type": "array"
+        }
+      },
+      "type": "object",
+      "required": [],
+      "title": "Base Maps"
+    }
+  },
+  "$defs": {
+    "GoogleEarthEngineConnection": {
+      "properties": {
+        "name": {
+          "title": "Data Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "GoogleEarthEngineConnection",
+      "type": "object"
+    },
+    "TimezoneInfo": {
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "tzCode": {
+          "title": "Tzcode",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "utc": {
+          "title": "Utc",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "tzCode",
+        "name",
+        "utc"
+      ],
+      "title": "TimezoneInfo",
+      "type": "object"
+    },
+    "SpatialGrouper": {
+      "properties": {
+        "spatial_index_name": {
+          "title": "Spatial Regions",
+          "type": "string"
+        }
+      },
+      "required": [
+        "spatial_index_name"
+      ],
+      "title": "Spatial",
+      "type": "object"
+    },
+    "TemporalGrouper": {
+      "properties": {
+        "temporal_index": {
+          "oneOf": [
+            {
+              "const": "%Y",
+              "title": "Year (example: 2024)"
+            },
+            {
+              "const": "%B",
+              "title": "Month (example: September)"
+            },
+            {
+              "const": "%Y-%m",
+              "title": "Year and Month (example: 2023-01)"
+            },
+            {
+              "const": "%j",
+              "title": "Day of the year as a number (example: 365)"
+            },
+            {
+              "const": "%d",
+              "title": "Day of the month as a number (example: 31)"
+            },
+            {
+              "const": "%A",
+              "title": "Day of the week (example: Sunday)"
+            },
+            {
+              "const": "%H",
+              "title": "Hour (24-hour clock) as number (example: 22)"
+            },
+            {
+              "const": "%Y-%m-%d",
+              "title": "Date (example: 2025-01-31)"
+            }
+          ],
+          "title": "Time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "temporal_index"
+      ],
+      "title": "Time",
+      "type": "object"
+    },
+    "ValueGrouper": {
+      "properties": {
+        "index_name": {
+          "title": "Category",
+          "type": "string",
+          "oneOf": [
+            {
+              "const": "name",
+              "title": "Region of Interest"
+            }
+          ]
+        }
+      },
+      "required": [
+        "index_name"
+      ],
+      "title": "Category",
+      "type": "object"
+    },
+    "EarthRangerConnection": {
+      "properties": {
+        "name": {
+          "title": "Data Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "EarthRangerConnection",
+      "type": "object"
+    },
+    "EarthRangerSpatialFeatures": {
+      "properties": {
+        "data_source": {
+          "$ref": "#/$defs/EarthRangerConnection",
+          "description": "Select one of your configured data sources.",
+          "title": ""
+        },
+        "spatial_features_group_name": {
+          "description": "The EarthRanger spatial feature group to use.",
+          "title": "Spatial Feature Group",
+          "type": "string",
+          "ecoscope:transform": [
+            {
+              "transformer": "EarthRangerEnumResolver",
+              "transformer_kws": {
+                "type": "spatial_feature_group",
+                "depends_on": "properties.roi.properties.config.properties.data_source.properties.name"
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "data_source",
+        "spatial_features_group_name"
+      ],
+      "title": "EarthRanger",
+      "type": "object"
+    },
+    "LocalFileSpatialFeatures": {
+      "properties": {
+        "file_path": {
+          "description": "Path to geoparquet (.parquet) or geopackage (.gpkg) file",
+          "title": "File Path",
+          "type": "string",
+          "default": ""
+        },
+        "name_column": {
+          "description": "Column to use as region name",
+          "title": "Name Column",
+          "type": "string",
+          "default": "name"
+        },
+        "layer": {
+          "default": null,
+          "description": "Layer name (only applicable to geopackage files)",
+          "ecoscope:advanced": true,
+          "title": "Layer",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "file_path",
+        "name_column"
+      ],
+      "title": "Local File",
+      "type": "object"
+    },
+    "RemoteFileSpatialFeatures": {
+      "properties": {
+        "url": {
+          "description": "URL to geoparquet (.parquet) or geopackage (.gpkg) file",
+          "title": "Url",
+          "type": "string",
+          "default": ""
+        },
+        "name_column": {
+          "description": "Column to use as region name",
+          "title": "Name Column",
+          "type": "string",
+          "default": "name"
+        },
+        "layer": {
+          "default": null,
+          "description": "Layer name (only applicable for geopackage files)",
+          "ecoscope:advanced": true,
+          "title": "Layer",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "url",
+        "name_column"
+      ],
+      "title": "Remote URL",
+      "type": "object"
+    },
+    "FirePalette": {
+      "description": "A preset palette name, or \"custom\" with 2 to 7 colours that are blended to fill the classes.\n\nTasks take it without a default: in rjsf an object-level default stops the custom colour list\nfrom filling in, so workflows set the preset default on `preset` instead.",
+      "properties": {
+        "preset": {
+          "title": "Palette",
+          "type": "string",
+          "default": "custom",
+          "oneOf": [
+            {
+              "const": "YlOrRd",
+              "title": "Yellow \u2192 orange \u2192 red"
+            },
+            {
+              "const": "OrRd",
+              "title": "Orange \u2192 red"
+            },
+            {
+              "const": "Reds",
+              "title": "Pink \u2192 red"
+            },
+            {
+              "const": "inferno",
+              "title": "Inferno"
+            },
+            {
+              "const": "custom",
+              "title": "Custom colours\u2026"
+            }
+          ]
+        }
+      },
+      "required": [
+        "preset"
+      ],
+      "title": "",
+      "type": "object",
+      "dependencies": {
+        "preset": {
+          "oneOf": [
+            {
+              "properties": {
+                "preset": {
+                  "enum": [
+                    "YlOrRd",
+                    "OrRd",
+                    "Reds",
+                    "inferno"
+                  ]
+                }
+              }
+            },
+            {
+              "properties": {
+                "preset": {
+                  "enum": [
+                    "custom"
+                  ]
+                },
+                "colors": {
+                  "title": "Colours",
+                  "description": "2 to 7 colours, first to last. With fewer than 7 the map blends between them to fill its 7 classes.",
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 7,
+                  "default": [
+                    "#1026F7",
+                    "#27F611",
+                    "#F6CB0E",
+                    "#F21E08"
+                  ],
+                  "items": {
+                    "type": "string",
+                    "format": "color",
+                    "pattern": "^#[0-9a-fA-F]{6}$",
+                    "title": "Colour"
+                  }
+                }
+              },
+              "required": [
+                "colors"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "uiSchema": {
+    "workflow_details": {
+      "ui:order": [
+        "name",
+        "description"
+      ]
+    },
+    "time_range": {
+      "ui:order": [
+        "since",
+        "until",
+        "timezone"
+      ]
+    },
+    "Fire Analysis": {
+      "ui:order": [
+        "burned_area_image",
+        "fire_geotiff"
+      ]
+    },
+    "Map Style": {
+      "fire_layer": {
+        "ui:order": [
+          "palette",
+          "opacity"
+        ],
+        "palette": {
+          "colors": {
+            "items": {
+              "ui:widget": "color"
+            },
+            "ui:options": {
+              "orderable": true
+            }
+          }
+        }
+      }
+    },
+    "ui:order": [
+      "workflow_details",
+      "gee_project_name",
+      "time_range",
+      "groupers",
+      "roi",
+      "Fire Analysis",
+      "Map Style",
+      "base_map_defs"
+    ],
+    "roi": {
+      "config": {
+        "anyOf": [
+          {
+            "ui:label": false
+          },
+          {
+            "ui:label": false,
+            "name_column": {
+              "ui:widget": "hidden"
+            }
+          },
+          {
+            "ui:label": false,
+            "name_column": {
+              "ui:widget": "hidden"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}
