@@ -231,6 +231,3 @@ docs/
 data/
 sample_data/
 test_classify.py
-
-# Snapshot diffs written by the workflow tests
-__diff_output__/
