@@ -71,6 +71,14 @@ Outputs, one set per area:
 | `years_burned_<area>.tif` | Years burned per pixel: `0` = never burned, `NaN` = outside the area. |
 | `result.json` | Dashboard description. |
 
+Reading the map:
+
+- A pixel is a 500 m square.
+- Each class counts **years**, not fires: "1" = burned in 1 year of the period, "2–3" = burned in 2 or 3 different years, and so on.
+- Several burns in the same year count as 1 year (5 burns in 2005 = 1). MODIS records at most one burn per pixel per month.
+- The most possible is the number of calendar years the period touches (26 for Nov 2000 – Dec 2025), so "21+" means it burned almost every year.
+- No colour = no burn MODIS could detect; small fires can be missed.
+
 Notes:
 
 - The period is clamped to the MODIS record: from Nov 2000 to the newest image's month (MODIS lags a month or two). The legend shows the period actually used.

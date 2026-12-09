@@ -8,8 +8,10 @@ author:
 description: Number of years each area burned in a period, from MODIS monthly burned area (MCD64A1), with a GeoTIFF export.
 
 theory: >-
-  A pixel counts as burned in a calendar year if MODIS MCD64A1 maps a burn date there in any month of that year.
-  The map counts those years over the analysis period, in fixed classes so areas and runs are comparable.
+  Each 500 m pixel counts as burned in a year if MODIS MCD64A1 detected a burn there in any month of that year.
+  The map shows how many years each pixel burned over the analysis period: "1" means it burned in one year,
+  "2–3" in two or three different years. Several burns in the same year count as one year. Classes are fixed,
+  so areas and runs are comparable.
 
 output_comment: >-
   MODIS burned area (500 m) misses many small or low-intensity fires, so areas with small, patchy fires can look unburned. Treat 'never burned' as 'no burn MODIS could detect'.
