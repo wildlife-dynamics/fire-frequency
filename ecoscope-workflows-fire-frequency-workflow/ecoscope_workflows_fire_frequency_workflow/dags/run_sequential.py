@@ -3,6 +3,9 @@ import os
 from typing import Any
 
 from ecoscope.platform.tasks.analysis import (
+    add_fire_time_slider as add_fire_time_slider,
+)
+from ecoscope.platform.tasks.analysis import (
     create_fire_frequency_layer as create_fire_frequency_layer,
 )
 from ecoscope.platform.tasks.analysis import export_fire_geotiff as export_fire_geotiff
@@ -360,6 +363,49 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .mapvalues(argnames=["map_html", "geo_layers"], argvalues=fit_map_inputs)
     )
 
+    slider_inputs = (
+        task(groupbykey)
+        .validate()
+        .set_task_instance_id("slider_inputs")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            iterables=[fitted_fire_map, split_roi_groups],
+            **(params.get("slider_inputs") or {}),
+        )
+        .call()
+    )
+
+    slider_fire_map = (
+        task(add_fire_time_slider)
+        .validate()
+        .set_task_instance_id("slider_fire_map")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            client=gee_project_name,
+            image=burned_area_image,
+            time_range=time_range,
+            metric="years_burned",
+            **(params.get("slider_fire_map") or {}),
+        )
+        .mapvalues(argnames=["map_html", "aoi"], argvalues=slider_inputs)
+    )
+
     persist_fire_map = (
         task(persist_text)
         .validate()
@@ -378,7 +424,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             filename_suffix="map",
             **(params.get("persist_fire_map") or {}),
         )
-        .mapvalues(argnames=["text"], argvalues=fitted_fire_map)
+        .mapvalues(argnames=["text"], argvalues=slider_fire_map)
     )
 
     fire_map_widget = (

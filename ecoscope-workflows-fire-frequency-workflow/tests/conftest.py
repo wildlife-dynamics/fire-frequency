@@ -46,6 +46,7 @@ IO_TASKS_IMPORTABLE_REFERENCES = [
     "ecoscope.platform.tasks.io.load_spatial_features_group",
     "ecoscope.platform.tasks.analysis.export_fire_geotiff",
     "ecoscope.platform.tasks.analysis.create_fire_frequency_layer",
+    "ecoscope.platform.tasks.analysis.add_fire_time_slider",
 ]
 
 yaml = ruamel.yaml.YAML(typ="safe")
