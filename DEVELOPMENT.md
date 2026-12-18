@@ -47,6 +47,8 @@ Results go to `/tmp/fire-frequency/output`, or `$OUT`. `param.yaml` reads the ar
 
 To move to a newer ecoscope or task library, raise its version in `spec.yaml` `requirements`, recompile, and rerun to check the same files appear.
 
+A release is cut by merging a PR into the `ecoscope-web` branch: `.github/workflows/tag.yml` reads `ecoscope-workflows-fire-frequency-workflow/VERSION.yaml`, tags `vMAJ.MIN.PATCH` and creates the GitHub release (it fails if that tag already exists). For a release, recompile with `./dev/recompile.sh --update` (as the org's recompile action does): it keeps the lock and `VERSION.yaml`, refreshing the lock and bumping the minor version (the major version if the workflow's parameters changed). `pixi run compile` rebuilds from scratch and resets `VERSION.yaml` to 0.0.0. The ecoscope-web team then attaches the release's `environment.tar` and `metadata.json`.
+
 ## Checked on real data
 
 Nov 2000 – Dec 2025, against real Earth Engine:
