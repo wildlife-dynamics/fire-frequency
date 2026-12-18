@@ -47,6 +47,8 @@ Results go to `/tmp/fire-frequency/output`, or `$OUT`. `param.yaml` reads the ar
 
 To move to a newer ecoscope or task library, raise its version in `spec.yaml` `requirements`, recompile, and rerun to check the same files appear.
 
+Ecoscope Desktop installs this workflow from this repo's `main` branch and offers "Update Template" when `ecoscope-workflows-fire-frequency-workflow/VERSION.yaml` on `main` is higher than the copy it has. So to publish a change to Desktop, raise `VERSION.yaml` in the same PR. `pixi run compile` resets it to 0.0.0, so set it again after recompiling.
+
 ## Checked on real data
 
 Nov 2000 – Dec 2025, against real Earth Engine:
