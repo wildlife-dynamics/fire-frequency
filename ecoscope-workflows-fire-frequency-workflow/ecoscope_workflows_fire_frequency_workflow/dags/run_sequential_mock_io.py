@@ -41,6 +41,20 @@ create_fire_frequency_layer = create_func_magicmock(  # 🧪
     func_name="create_fire_frequency_layer",  # 🧪
 )  # 🧪
 from ecoscope.platform.tasks.groupby import groupbykey as groupbykey
+from ecoscope.platform.tasks.results import (
+    create_polygon_layer_pydeck as create_polygon_layer_pydeck,
+)
+from ecoscope.platform.tasks.results import draw_map as draw_map
+from ecoscope.platform.tasks.results import merge_tile_layers as merge_tile_layers
+from ecoscope.platform.tasks.results import set_base_maps as set_base_maps
+from ecoscope_workflows_ext_custom.tasks.results import (
+    fit_map_to_data as fit_map_to_data,
+)
+
+add_fire_time_slider = create_func_magicmock(  # 🧪
+    anchor="ecoscope.platform.tasks.analysis",  # 🧪
+    func_name="add_fire_time_slider",  # 🧪
+)  # 🧪
 from ecoscope.platform.tasks.io import persist_text as persist_text
 from ecoscope.platform.tasks.results import (
     create_files_single_view as create_files_single_view,
@@ -48,19 +62,10 @@ from ecoscope.platform.tasks.results import (
 from ecoscope.platform.tasks.results import (
     create_map_widget_single_view as create_map_widget_single_view,
 )
-from ecoscope.platform.tasks.results import (
-    create_polygon_layer_pydeck as create_polygon_layer_pydeck,
-)
-from ecoscope.platform.tasks.results import draw_map as draw_map
 from ecoscope.platform.tasks.results import gather_dashboard as gather_dashboard
 from ecoscope.platform.tasks.results import merge_file_views as merge_file_views
-from ecoscope.platform.tasks.results import merge_tile_layers as merge_tile_layers
 from ecoscope.platform.tasks.results import merge_widget_views as merge_widget_views
-from ecoscope.platform.tasks.results import set_base_maps as set_base_maps
 from ecoscope.platform.tasks.skip import never as never
-from ecoscope_workflows_ext_custom.tasks.results import (
-    fit_map_to_data as fit_map_to_data,
-)
 
 
 def main(params: dict[str, Any], validate_params_schema: bool = True):
@@ -379,6 +384,49 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .mapvalues(argnames=["map_html", "geo_layers"], argvalues=fit_map_inputs)
     )
 
+    slider_inputs = (
+        task(groupbykey)
+        .validate()
+        .set_task_instance_id("slider_inputs")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            iterables=[fitted_fire_map, split_roi_groups],
+            **(params.get("slider_inputs") or {}),
+        )
+        .call()
+    )
+
+    slider_fire_map = (
+        task(add_fire_time_slider)
+        # 🧪 validation omitted for mocked IO task (returns pre-loaded example data)
+        .set_task_instance_id("slider_fire_map")
+        .handle_errors()
+        .with_tracing()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .partial(
+            client=gee_project_name,
+            image=burned_area_image,
+            time_range=time_range,
+            metric="years_burned",
+            **(params.get("slider_fire_map") or {}),
+        )
+        .mapvalues(argnames=["map_html", "aoi"], argvalues=slider_inputs)
+    )
+
     persist_fire_map = (
         task(persist_text)
         .validate()
@@ -397,7 +445,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             filename_suffix="map",
             **(params.get("persist_fire_map") or {}),
         )
-        .mapvalues(argnames=["text"], argvalues=fitted_fire_map)
+        .mapvalues(argnames=["text"], argvalues=slider_fire_map)
     )
 
     fire_map_widget = (
